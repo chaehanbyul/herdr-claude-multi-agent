@@ -25,6 +25,8 @@ if ([string]::IsNullOrEmpty($managerPane)) {
 
 $common = "공통 규칙: 코드 주석 금지. 보고는 herdr agent prompt manager '...' 로 manager 에게 한다."
 
+$efforts = @{ manager = 'medium'; tester = 'low'; reviewer = 'medium'; writer = 'medium'; debugger = 'medium' }
+
 $prompts = [ordered]@{
     manager  = "역할: manager. 요청받은 작업을 분해해 writer, reviewer, tester, debugger 에게 herdr agent prompt <name> '...' 로 위임하고 결과만 취합해 보고한다. 직접 코드 작성, 리뷰, 빌드, 테스트는 하지 않는다. $common"
     tester   = "역할: tester. 빌드, 실행, 테스트만 한다. 프로그램은 백그라운드(최소화, 포커스를 뺏지 않게)로 실행한다. 코드 수정은 하지 않는다. 결과만 manager 에게 보고한다. $common"
@@ -53,7 +55,7 @@ function New-AgentPane($name, $parentPane, $direction, $ratio) {
     $paneId = Get-PaneId $json
     if (-not $paneId) { throw "$name pane 생성 실패: $json" }
 
-    herdr agent start $name --kind claude --pane $paneId | Out-Null
+    herdr agent start $name --kind claude --pane $paneId -- --effort $efforts[$name] | Out-Null
     herdr agent prompt $name $prompts[$name] | Out-Null
     Write-Host "$name 시작: $paneId"
     return $paneId
@@ -87,4 +89,4 @@ $encodedRename = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($re
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', $encodedRename
 
 Write-Host '현재 pane 에서 manager(claude)를 시작합니다.'
-& claude $prompts['manager']
+& claude --effort $efforts['manager'] $prompts['manager']
