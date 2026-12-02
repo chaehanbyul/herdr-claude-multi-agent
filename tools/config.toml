@@ -1,0 +1,9 @@
+[theme]
+name = "catppuccin"
+
+[theme.custom]
+accent = "#d97757"
+active_row_bg = "#3a2a24"
+selection_bg = "#4a3128"
+sidebar_bg = "#1e1815"
+yellow = "#e8b86d"
