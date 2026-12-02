@@ -196,6 +196,22 @@ herdr server reload-config
 
 `<사용자이름>`은 본인 Windows 사용자 이름으로 바꿉니다. 새로 시작하는 Claude 세션부터 적용됩니다.
 
+모델명과 노력치(effort)도 막대 옆에 같이 보고 싶으면 Python 대신 `tools/statusline.ps1`을 씁니다. `██░░░░ 12%  Sonnet 5.5 medium`처럼 나옵니다. `%USERPROFILE%\.claude\`에 복사하고 `command`를 아래로 바꿉니다.
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/<사용자이름>/.claude/statusline.ps1\"",
+  "refreshInterval": 5
+}
+```
+
+### 에이전트별 노력치
+
+`tools/setup-agents.ps1`이 에이전트를 시작할 때 `--effort`를 지정합니다. 기본값은 tester만 `low`, 나머지는 `medium`입니다. tester는 빌드와 테스트 실행만 해서 깊은 추론이 필요 없습니다. reviewer, writer, debugger를 낮추면 재작업이 늘어 오히려 비용이 늘 수 있습니다. 바꾸려면 스크립트 위쪽 `$efforts`를 고칩니다.
+
+실행 중인 세션에서 `/effort low`를 입력하면 그 모델의 기본값이 `settings.json`에 저장되어 이후 새 세션도 low로 시작합니다. 에이전트별로 다르게 쓰려면 `/effort` 대신 `--effort`를 쓰세요.
+
 ### 토큰 사용량 그래프 탭
 
 에이전트별, 일별 비용을 그래프로 보여주는 탭입니다. herdr 안에서 새 탭을 만들고 실행합니다.
